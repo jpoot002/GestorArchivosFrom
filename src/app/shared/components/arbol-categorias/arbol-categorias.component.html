@@ -1,0 +1,153 @@
+<div class="arbol-categorias">
+  <div class="categorias-header">
+    <h5 class="mb-0">📁 Categorías</h5>
+  </div>
+
+  @if (modoEdicion() && mostrarControlesEdicion()) {
+    <div class="editor-panel">
+      <div class="editor-actions">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-success"
+          (click)="iniciarNuevaCategoriaRaiz($event)"
+          [disabled]="operando()">
+          + Categoría raíz
+        </button>
+      </div>
+
+      @if (mostrarFormularioNuevaCategoria()) {
+        <div class="editor-form">
+          <div class="small text-muted mb-2">
+            @if (nuevaCategoriaPadreId()) {
+              Se creará como subnivel de la categoría #{{ nuevaCategoriaPadreId() }}
+            } @else {
+              Se creará como categoría raíz
+            }
+          </div>
+
+          <input
+            type="text"
+            class="form-control form-control-sm mb-2"
+            placeholder="Nombre de la categoría"
+            [value]="nuevaCategoriaNombre()"
+            (input)="onNombreInput($event)"
+            maxlength="120" />
+
+          <input
+            type="text"
+            class="form-control form-control-sm mb-2"
+            placeholder="Descripción (opcional)"
+            [value]="nuevaCategoriaDescripcion()"
+            (input)="onDescripcionInput($event)"
+            maxlength="220" />
+
+          <div class="editor-form-actions">
+            <button
+              type="button"
+              class="btn btn-sm btn-success"
+              (click)="guardarNuevaCategoria($event)"
+              [disabled]="operando()">
+              Guardar
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-light"
+              (click)="cancelarNuevaCategoria($event)"
+              [disabled]="operando()">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (cargando()) {
+    <div class="text-center py-3">
+      <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+      <small class="ms-2">Cargando...</small>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-danger alert-sm" role="alert">
+      {{ error() }}
+    </div>
+  }
+
+  @if (mensaje()) {
+    <div class="alert alert-success alert-sm" role="status">
+      {{ mensaje() }}
+    </div>
+  }
+
+  @if (!cargando() && carpetas().length === 0 && !error()) {
+    <div class="text-muted text-center py-3">
+      <small>No hay categorías</small>
+    </div>
+  }
+
+  @if (carpetas().length > 0) {
+    <ul class="tree">
+      @for (carpeta of carpetas(); track carpeta.id) {
+        <ng-container *ngTemplateOutlet="treeTemplate; context: { $implicit: carpeta }"></ng-container>
+      }
+    </ul>
+  }
+
+  <ng-template #treeTemplate let-carpeta>
+    <li class="tree-item">
+      <div class="tree-node" 
+           [class.selected]="categoriaSeleccionada() === carpeta.id">
+        <span class="tree-toggle" (click)="toggle(carpeta, $event)">
+          @if (carpeta.subcategorias && carpeta.subcategorias.length > 0) {
+            @if (carpeta.expandido) {
+              <span class="toggle-icon">▼</span>
+            } @else {
+              <span class="toggle-icon">▶</span>
+            }
+          } @else {
+            <span class="toggle-icon-empty">·</span>
+          }
+        </span>
+        <span class="tree-label" (click)="seleccionarCategoria(carpeta, $event)" [class.tree-label-inactive]="carpeta.activo === false">
+          📁 {{ carpeta.nombre }}
+          @if (carpeta.activo === false) {
+            <span class="estado-inactivo ms-1">(Inactivo)</span>
+          }
+        </span>
+
+        @if (modoEdicion() && mostrarControlesEdicion()) {
+          <div class="tree-actions">
+            <button
+              type="button"
+              class="btn-tree-action"
+              title="Agregar subnivel"
+              aria-label="Agregar subnivel"
+              (click)="iniciarNuevaCategoriaHijo(carpeta, $event)"
+              [disabled]="operando()">
+              +
+            </button>
+            <button
+              type="button"
+              class="btn-tree-action danger"
+              title="Eliminar categoría"
+              aria-label="Eliminar categoría"
+              (click)="eliminarCategoria(carpeta, $event)"
+              [disabled]="operando()">
+              x
+            </button>
+          </div>
+        }
+      </div>
+
+      @if (carpeta.expandido && carpeta.subcategorias && carpeta.subcategorias.length > 0) {
+        <ul class="tree">
+          @for (hijo of carpeta.subcategorias; track hijo.id) {
+            <ng-container *ngTemplateOutlet="treeTemplate; context: { $implicit: hijo }"></ng-container>
+          }
+        </ul>
+      }
+    </li>
+  </ng-template>
+</div>

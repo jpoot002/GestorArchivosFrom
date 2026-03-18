@@ -1,0 +1,6 @@
+/* estilos específicos para lista de documentos */
+
+.btn-accion-documento {
+	min-width: 130px;
+	border-radius: 0.4rem;
+}

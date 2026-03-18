@@ -1,0 +1,100 @@
+<div class="container mt-4">
+  <div class="mb-3">
+    <a routerLink="/documentos" class="btn btn-secondary">← Volver a Lista</a>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = null"></button>
+  </div>
+
+  <div *ngIf="loading" class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Cargando...</span>
+  </div>
+
+  <div *ngIf="!loading && documento">
+    <div class="mb-4">
+      <h3>{{ documento.titulo }}</h3>
+      <small class="text-muted">ID: {{ documento.id }}</small>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card mb-3">
+          <div class="card-header bg-primary text-white">
+            <strong>📄 Información del Documento</strong>
+          </div>
+          <div class="card-body">
+            <div class="mb-2">
+              <label class="fw-bold">Título:</label>
+              <p>{{ documento.titulo }}</p>
+            </div>
+            <div class="mb-2">
+              <label class="fw-bold">Descripción:</label>
+              <p>{{ documento.descripcion || 'Sin descripción' }}</p>
+            </div>
+            <div class="mb-2">
+              <label class="fw-bold">Categoría ID:</label>
+              <p>{{ documento.categoriaId || 'Sin categoría' }}</p>
+            </div>
+            <div class="mb-2">
+              <label class="fw-bold">Estado:</label>
+              <p>
+                <span [ngClass]="{
+                  'badge bg-secondary': documento.estado === 'Borrador',
+                  'badge bg-warning': documento.estado === 'EnRevision',
+                  'badge bg-success': documento.estado === 'Validado',
+                  'badge bg-danger': documento.estado === 'Rechazado'
+                }">
+                  {{ documento.estado }}
+                </span>
+              </p>
+            </div>
+            <div class="mb-2">
+              <label class="fw-bold">Fecha de Creación:</label>
+              <p>{{ documento.fechaCreacion | date:'medium' }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card mb-3">
+          <div class="card-header bg-info text-white">
+            <strong>⚡ Acciones</strong>
+          </div>
+          <div class="card-body">
+            <div class="d-grid gap-2">
+              <a [routerLink]="['/documentos', documento.id, 'editar']"
+                 class="btn btn-warning btn-lg">
+                ✏️ Editar Documento
+              </a>
+              <a [routerLink]="['/documentos', documento.id, 'nueva-version']"
+                 class="btn btn-info btn-lg">
+                📋 Crear Nueva Versión
+              </a>
+              <button (click)="delete()" class="btn btn-danger btn-lg">
+                🗑️ Eliminar Documento
+              </button>
+              <a routerLink="/documentos" class="btn btn-outline-secondary">
+                Volver a Lista
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header bg-light">
+            <strong>ℹ️ Detalles Técnicos</strong>
+          </div>
+          <div class="card-body">
+            <small class="text-muted">
+              <p><strong>ID:</strong> {{ documento.id }}</p>
+              <p><strong>Última modificación:</strong> {{ documento.fechaCreacion | date:'short' }}</p>
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

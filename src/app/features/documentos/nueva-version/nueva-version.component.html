@@ -1,0 +1,110 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Subir Nueva Version</h3>
+        <a [routerLink]="['/documentos', documentoId, 'versiones']" class="btn btn-sm btn-outline-secondary">
+          Volver
+        </a>
+      </div>
+
+      <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>Fallo el guardado</strong>
+        <p class="mb-0">{{ error }}</p>
+        <button type="button" class="btn-close" (click)="error = null"></button>
+      </div>
+
+      <div *ngIf="success" class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Version subida exitosamente</strong>
+        <button type="button" class="btn-close" (click)="success = false"></button>
+      </div>
+
+      <div *ngIf="documento()" class="mb-3 text-muted small">
+        <h5 class="text-muted mb-0">
+            {{ documento()?.titulo }} - {{ documento()?.estado }}
+        </h5>
+      </div>
+
+      <div *ngIf="!documento()" class="alert alert-warning mb-3">
+        No se pudo cargar la informacion del documento.
+      </div>
+
+      <div *ngIf="subidaBloqueada()" class="alert alert-warning mb-3">
+        Documento cerrado: no se pueden subir nuevas versiones.
+      </div>
+
+      <div class="card minimal-card">
+        <div class="card-body p-4">
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="mb-3">
+          <label for="archivo" class="form-label"><strong>Archivo <span class="text-danger">*</span></strong></label>
+          <input
+            type="file"
+            class="d-none"
+            [class.is-invalid]="form.get('archivo')?.invalid && form.get('archivo')?.touched"
+            id="archivo"
+            (change)="onFileSelected($event)"
+            [disabled]="subidaBloqueada()"
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.txt">
+          <label for="archivo" class="file-picker" [class.file-picker-disabled]="subidaBloqueada()">
+            <span class="file-picker-title">Seleccionar archivo</span>
+            <span class="file-picker-subtitle">PDF, DOC, DOCX, XLS, XLSX, TXT</span>
+          </label>
+          <div class="invalid-feedback d-block" *ngIf="form.get('archivo')?.invalid && form.get('archivo')?.touched">
+            Debe seleccionar un archivo
+          </div>
+          <small class="form-text text-muted">
+            Tamano maximo: 100MB
+          </small>
+        </div>
+
+        <div *ngIf="selectedFile" class="file-summary mb-3">
+          <div><strong>{{ selectedFile.name }}</strong></div>
+          <div class="text-muted small">{{ (selectedFile.size / 1024 / 1024).toFixed(2) }} MB | {{ normalizedFileType }}</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="subidaPorId" class="form-label">
+            <strong>Quién Sube el Documento <span class="text-danger">*</span></strong>
+          </label>
+          <select
+            class="form-select"
+            [class.is-invalid]="form.get('subidaPorId')?.invalid && form.get('subidaPorId')?.touched"
+            id="subidaPorId"
+            [disabled]="subidaBloqueada()"
+            formControlName="subidaPorId">
+            <option value="">Seleccione un usuario</option>
+            <option *ngFor="let usuario of usuarios" [value]="usuario.id">
+              {{ usuario.nombre }}
+            </option>
+          </select>
+          <div class="invalid-feedback d-block" *ngIf="form.get('subidaPorId')?.invalid && form.get('subidaPorId')?.touched">
+            Debe seleccionar un usuario
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">
+            <strong>Estado Inicial de la Versión</strong>
+          </label>
+          <input type="text" class="form-control" value="Pendiente" readonly>
+          <small class="form-text text-muted">Las nuevas versiones siempre inician en Pendiente.</small>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-outline-primary" [disabled]="subidaBloqueada() || loading || form.invalid || !selectedFile">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+            {{ loading ? 'Subiendo...' : 'Subir Nueva Version' }}
+          </button>
+          <a [routerLink]="['/documentos', documentoId, 'versiones']" class="btn btn-sm btn-outline-secondary">
+            Cancelar
+          </a>
+        </div>
+      </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

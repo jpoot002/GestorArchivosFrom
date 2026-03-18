@@ -1,0 +1,125 @@
+<div class="container-fluid mt-4">
+  <h3 class="mb-4">Pendientes - Buscador de Documentos</h3>
+
+  <div class="card mb-4 bg-light">
+    <div class="card-header bg-info text-white">
+      <strong>Filtros de búsqueda</strong>
+    </div>
+    <div class="card-body">
+      <form (ngSubmit)="buscar()" novalidate>
+        <div class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label for="estado" class="form-label"><strong>Estado</strong></label>
+            <select
+              id="estado"
+              name="estado"
+              class="form-select"
+              [(ngModel)]="filtros.estado">
+              <option value="">Todos</option>
+              <option *ngFor="let estado of estadosDocumento()" [value]="estado.codigo">
+                {{ estado.descripcion }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label for="categoriaId" class="form-label"><strong>Categoria</strong></label>
+            <select
+              id="categoriaId"
+              name="categoriaId"
+              class="form-select"
+              [(ngModel)]="filtros.categoriaId">
+              <option [ngValue]="null">Seleccione una categoría</option>
+              <option *ngFor="let categoria of categorias()" [ngValue]="categoria.id">
+                {{ categoria.nombre }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-5">
+            <label for="titulo" class="form-label"><strong>Titulo</strong></label>
+            <input
+              id="titulo"
+              name="titulo"
+              type="text"
+              class="form-control"
+              [(ngModel)]="filtros.titulo"
+              placeholder="Buscar por titulo (like)">
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-outline-primary" [disabled]="loading()">
+            {{ loading() ? 'Buscando...' : 'Buscar' }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" [disabled]="loading()" (click)="limpiarFiltros()">
+            Limpiar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div *ngIf="error()" class="alert alert-danger alert-dismissible fade show">
+    {{ error() }}
+    <button type="button" class="btn-close" (click)="error.set(null)"></button>
+  </div>
+
+  <div *ngIf="success()" class="alert alert-success alert-dismissible fade show">
+    {{ success() }}
+    <button type="button" class="btn-close" (click)="success.set(null)"></button>
+  </div>
+
+  <div *ngIf="loading()" class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Cargando...</span>
+  </div>
+
+  <div *ngIf="!loading() && !buscado()" class="alert alert-info">
+    Seleccione uno o varios filtros y pulse Buscar para consultar documentos.
+  </div>
+
+  <div *ngIf="!loading() && buscado() && documentos().length === 0" class="alert alert-warning">
+    No se encontraron documentos con los filtros seleccionados.
+  </div>
+
+  <div *ngIf="!loading() && buscado() && documentos().length > 0" class="table-responsive">
+    <table class="table ">
+      <thead class="table-info">
+        <tr>
+          <th>Título</th>
+          <th>Estado</th>
+          <th>Fecha</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let doc of documentos()">
+          <td><strong>{{ doc.titulo }}</strong></td>
+          <td>
+            <span [class]="getClaseEstado(doc)">
+              {{ doc.estado || 'N/A' }}
+            </span>
+          </td>
+          <td>{{ doc.fechaCreacion | date:'short' }}</td>
+          <td>
+            <a [routerLink]="['/documentos', doc.id, 'versiones-pendientes']" class="btn btn-sm btn-outline-info me-1" title="Ver historial de versiones">
+              📋 Historial
+            </a>
+            <a
+              [routerLink]="['/documentos', doc.id, 'editar']"
+              class="btn btn-sm btn-outline-warning me-1"
+              title="Editar documento">
+              ✏️ Editar
+            </a>
+            <a [routerLink]="['/documentos', doc.id, 'nueva-version']" class="btn btn-sm btn-outline-success me-1" title="Subir versión">
+              ⬆️ Nueva Versión
+            </a>
+            <button class="btn btn-sm btn-outline-primary me-1" type="button" [disabled]="loading()" (click)="alternarEstado(doc)" title="Cambiar estado del documento">
+              {{ (doc.estado ?? '').toLowerCase() === 'abierto' ? '🔄 Cerrar' : '🔄 Abrir' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

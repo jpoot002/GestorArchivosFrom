@@ -1,0 +1,219 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-lg-8">
+      <h3 class="mb-4">{{ isEditing ? 'Editar Documento' : 'Crear Nuevo Documento' }}</h3>
+
+      <div *ngIf="successError" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>❌ {{ successError }}</strong>
+        <button type="button" class="btn-close" (click)="successError = null"></button>
+      </div>
+
+      <div *ngIf="success" class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>✅ {{ successMessage }}</strong>
+        <button type="button" class="btn-close" (click)="success = false"></button>
+      </div>
+
+      <!-- Selector de Archivo para Subir (solo para crear nuevo) -->
+      <div *ngIf="!isEditing" class="card mb-4 bg-light">
+        <div class="card-header bg-info text-white">
+          <strong>📁 Seleccionar Archivo Inicial (Opcional)</strong>
+        </div>
+        <div class="card-body">
+          <label for="fileInput" class="form-label">
+            <strong>Archivo a subir (PDF, DOC, DOCX, etc.)</strong>
+          </label>
+          
+          <input
+            type="file"
+            class="form-control"
+            id="fileInput"
+            accept=".pdf,.doc,.docx,.txt,.xlsx,.xls,.ppt,.pptx"
+            (change)="onFileSelected($event)">
+          
+          <small class="form-text text-muted d-block mt-2">
+            ℹ️ El archivo es opcional. Si lo seleccionas, el título y tipo se cargarán automáticamente.
+          </small>
+
+          <div *ngIf="selectedFile" class="alert alert-info mt-3">
+            <strong>✅ Archivo seleccionado:</strong><br>
+            📄 Nombre: <span class="text-monospace">{{ selectedFile.name }}</span><br>
+            💾 Tamaño: {{ (selectedFile.size / 1024).toFixed(2) }} KB<br>
+            🔤 Tipo: {{ normalizedFileType }}
+          </div>
+        </div>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="mb-3">
+          <label for="Titulo" class="form-label"><strong>Titulo <span class="text-danger">*</span></strong></label>
+          <input
+            type="text"
+            class="form-control"
+            [class.is-invalid]="form.get('Titulo')?.invalid && form.get('Titulo')?.touched"
+            id="Titulo"
+            formControlName="Titulo"
+            placeholder="Ej: Documento.pdf">
+          <div class="invalid-feedback d-block" *ngIf="form.get('Titulo')?.invalid && form.get('Titulo')?.touched">
+            Titulo requerido (min. 3 caracteres)
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="descripcion" class="form-label"><strong>Descripcion <span class="text-danger">*</span></strong></label>
+          <textarea
+            class="form-control"
+            [class.is-invalid]="form.get('descripcion')?.invalid && form.get('descripcion')?.touched"
+            id="descripcion"
+            formControlName="descripcion"
+            rows="3"></textarea>
+          <div class="invalid-feedback d-block" *ngIf="form.get('descripcion')?.invalid && form.get('descripcion')?.touched">
+            Descripcion requerida
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="tipoDocumento" class="form-label"><strong>Tipo de Documento <span class="text-danger">*</span></strong></label>
+          <select
+            class="form-select"
+            [class.is-invalid]="form.get('tipoDocumento')?.invalid && form.get('tipoDocumento')?.touched"
+            id="tipoDocumento"
+            formControlName="tipoDocumento">
+            <option value="">Seleccione un tipo</option>
+            <option *ngFor="let tipo of tiposDocumento()" [value]="tipo.codigo">
+              {{ tipo.codigo }} - {{ tipo.descripcion }}
+            </option>
+          </select>
+          <div class="invalid-feedback d-block" *ngIf="form.get('tipoDocumento')?.invalid && form.get('tipoDocumento')?.touched">
+            Tipo de documento requerido
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="institucion" class="form-label"><strong>Institucion <span class="text-danger">*</span></strong></label>
+          <select
+            class="form-select"
+            [class.is-invalid]="form.get('institucion')?.invalid && form.get('institucion')?.touched"
+            id="institucion"
+            formControlName="institucion">
+            <option value="">Seleccione una institucion</option>
+            <option *ngFor="let institucion of instituciones()" [value]="institucion.codigo">
+              {{ institucion.codigo }}
+            </option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="departamento" class="form-label"><strong>Departamento <span class="text-danger">*</span></strong></label>
+          <select
+            class="form-select"
+            [class.is-invalid]="form.get('departamento')?.invalid && form.get('departamento')?.touched"
+            id="departamento"
+            formControlName="departamento">
+            <option value="">Seleccione un departamento</option>
+            <option *ngFor="let departamento of departamentos()" [value]="departamento.codigo">
+              {{ departamento.codigo }} - {{ departamento.descripcion }}
+            </option>
+          </select>
+          <div class="invalid-feedback d-block" *ngIf="form.get('departamento')?.invalid && form.get('departamento')?.touched">
+            Departamento requerido
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="consecutivoDocumento" class="form-label"><strong>Consecutivo Documento <span class="text-danger">*</span></strong></label>
+          <input
+            type="text"
+            class="form-control"
+            [class.is-invalid]="form.get('consecutivoDocumento')?.invalid && form.get('consecutivoDocumento')?.touched"
+            id="consecutivoDocumento"
+            formControlName="consecutivoDocumento"
+            maxlength="10"
+            placeholder="Ej: 001">
+          <div class="invalid-feedback d-block" *ngIf="form.get('consecutivoDocumento')?.invalid && form.get('consecutivoDocumento')?.touched">
+            Consecutivo requerido (maximo 10 caracteres)
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="categoriaId" class="form-label"><strong>Categoria <span class="text-danger">*</span></strong></label>
+          <select
+            class="form-select"
+            [class.is-invalid]="form.get('categoriaId')?.invalid && form.get('categoriaId')?.touched"
+            id="categoriaId"
+            formControlName="categoriaId">
+            <option value="">Seleccione una categoría</option>
+            <option *ngFor="let categoria of categorias" [value]="categoria.id">
+              {{ categoria.nombre }}
+            </option>
+          </select>
+          <div class="invalid-feedback d-block" *ngIf="form.get('categoriaId')?.invalid && form.get('categoriaId')?.touched">
+            Categoría requerida
+          </div>
+        </div>
+
+        @if (isEditing) {
+          <div class="mb-3">
+            <label for="estado" class="form-label"><strong>Estado <span class="text-danger">*</span></strong></label>
+            <select
+              class="form-select"
+              [class.is-invalid]="form.get('estado')?.invalid && form.get('estado')?.touched"
+              id="estado"
+              formControlName="estado">
+              <option value="">Seleccione un estado</option>
+              <option *ngFor="let estado of estadosDocumento()" [value]="estado.codigo">
+                {{ estado.descripcion }}
+              </option>
+            </select>
+            <div class="invalid-feedback d-block" *ngIf="form.get('estado')?.invalid && form.get('estado')?.touched">
+              Estado obligatorio
+            </div>
+          </div>
+        } @else {
+          <div class="mb-3">
+            <label for="estado" class="form-label"><strong>Estado del Documento <span class="text-danger">*</span></strong></label>
+            <select
+              class="form-select"
+              [class.is-invalid]="form.get('estado')?.invalid && form.get('estado')?.touched"
+              id="estado"
+              formControlName="estado">
+              <option value="">Seleccione un estado</option>
+              <option *ngFor="let estado of estadosDocumento()" [value]="estado.codigo">
+                {{ estado.descripcion }}
+              </option>
+            </select>
+            <div class="invalid-feedback d-block" *ngIf="form.get('estado')?.invalid && form.get('estado')?.touched">
+              Estado del documento requerido
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="estadoVersionInicial" class="form-label"><strong>Estado de la Versión Inicial <span class="text-danger">*</span></strong></label>
+            <select
+              class="form-select"
+              [class.is-invalid]="form.get('estadoVersionInicial')?.invalid && form.get('estadoVersionInicial')?.touched"
+              id="estadoVersionInicial"
+              formControlName="estadoVersionInicial">
+              <option value="">Seleccione un estado de versión</option>
+              <option *ngFor="let estadoVersion of estadosVersion()" [value]="estadoVersion.codigo">
+                {{ estadoVersion.descripcion }}
+              </option>
+            </select>
+            <div class="invalid-feedback d-block" *ngIf="form.get('estadoVersionInicial')?.invalid && form.get('estadoVersionInicial')?.touched">
+              Estado de la version inicial requerido
+            </div>
+            <small class="form-text text-muted">
+              Estos valores se aplican al crear el documento desde esta vista.
+            </small>
+          </div>
+        }
+
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-outline-primary btn-lg" [disabled]="loading || form.invalid">
+            {{ loading ? 'Guardando...' : isEditing ? 'Actualizar' : 'Guardar' }}
+          </button>
+          <a routerLink="/documentos" class="btn btn-outline-secondary btn-lg">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
